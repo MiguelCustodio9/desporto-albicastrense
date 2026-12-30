@@ -46,6 +46,7 @@
     </a>
     <nav aria-label="Navegação principal">
       <a href="#universo">O universo</a>
+      <a href="/clubes">Clubes</a>
       <a href="#territorio">Território</a>
       <a href="#projeto">Manifesto</a>
       <a class="nav-index" href="#explorar">EXPLORAR <span>↗</span></a>
@@ -54,6 +55,7 @@
   </header>
   <nav class={mobileMenuOpen ? "mobile-nav open" : "mobile-nav"} aria-label="Navegação móvel">
     <a href="#universo" onclick={() => (mobileMenuOpen = false)}>O universo ↗</a>
+    <a href="/clubes" onclick={() => (mobileMenuOpen = false)}>Clubes ↗</a>
     <a href="#territorio" onclick={() => (mobileMenuOpen = false)}>Território ↗</a>
     <a href="#projeto" onclick={() => (mobileMenuOpen = false)}>Manifesto ↗</a>
     <a href="#explorar" onclick={() => (mobileMenuOpen = false)}>Explorar ↗</a>
@@ -108,7 +110,7 @@
       <div class="universe-heading"><h2>O jogo não<br /><em>fica por aqui.</em></h2><span>EXPLORA<br />O UNIVERSO DA</span></div>
       <div class="universe-cards" id="explorar">
         {#each pillars as pillar, i}
-          <a class={i === 1 || i === 3 ? "universe-card orange" : "universe-card"} href="#territorio">
+          <a class={i === 1 || i === 3 ? "universe-card orange" : "universe-card"} href={pillar.title === "Clubes" ? "/clubes" : "#territorio"}>
             <div class="card-top"><span>{pillar.number} / {pillar.tag}</span><b>↗</b></div>
             <div class="card-graphic" aria-hidden="true">
               {#if i === 0}<div class="graphic-score"><span>HOME</span><strong>— : —</strong><span>AWAY</span></div>
