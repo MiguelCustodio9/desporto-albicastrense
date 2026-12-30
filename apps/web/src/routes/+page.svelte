@@ -1,6 +1,6 @@
 <script>
   let { data } = $props();
-  let mobileMenuOpen = false;
+  let mobileMenuOpen = $state(false);
 
   const municipalities = [
     'Castelo Branco', 'Covilhã', 'Fundão', 'Belmonte', 'Penamacor',
