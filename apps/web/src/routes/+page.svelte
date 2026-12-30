@@ -1,5 +1,5 @@
 <script>
-  export let data;
+  let { data } = $props();
   let mobileMenuOpen = false;
 
   const municipalities = [
@@ -20,6 +20,7 @@
   <title>Desporto Albicastrense — O distrito joga aqui.</title>
   <meta name="description" content="Futebol e futsal em todo o distrito de Castelo Branco. Clubes, atletas, competições e resultados num só lugar." />
   <meta name="theme-color" content="#f1eee5" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </svelte:head>
 
 <div class="page" id="top">
@@ -41,7 +42,7 @@
     </nav>
     <button class="menu-button" aria-label="Abrir navegação" aria-expanded={mobileMenuOpen} onclick={() => (mobileMenuOpen = !mobileMenuOpen)}>{mobileMenuOpen ? "×" : "☰"}</button>
   </header>
-  <nav class:open={mobileMenuOpen} class="mobile-nav" aria-label="Navegação móvel">
+  <nav class={mobileMenuOpen ? "mobile-nav open" : "mobile-nav"} aria-label="Navegação móvel">
     <a href="#universo" onclick={() => (mobileMenuOpen = false)}>O universo ↗</a>
     <a href="#territorio" onclick={() => (mobileMenuOpen = false)}>Território ↗</a>
     <a href="#projeto" onclick={() => (mobileMenuOpen = false)}>Manifesto ↗</a>
@@ -97,7 +98,7 @@
       <div class="universe-heading"><h2>O jogo não<br /><em>fica por aqui.</em></h2><span>EXPLORA<br />O UNIVERSO DA</span></div>
       <div class="universe-cards" id="explorar">
         {#each pillars as pillar, i}
-          <a class:orange={i === 1 || i === 3} class="universe-card" href="#territorio">
+          <a class={i === 1 || i === 3 ? "universe-card orange" : "universe-card"} href="#territorio">
             <div class="card-top"><span>{pillar.number} / {pillar.tag}</span><b>↗</b></div>
             <div class="card-graphic" aria-hidden="true">
               {#if i === 0}<div class="graphic-score"><span>HOME</span><strong>— : —</strong><span>AWAY</span></div>
@@ -138,7 +139,7 @@
     <section class="build-banner">
       <div class="build-symbol">✳</div>
       <div><span>ESTAMOS A PREPARAR O TERRENO</span><h2>Em breve,<br /><em>tudo em jogo.</em></h2></div>
-      <div class="build-status"><span class:online={data.apiStatus === 'operacional'} class="status-dot"></span><span>API {data.apiStatus}</span><small>PLATAFORMA EM CONSTRUÇÃO</small></div>
+      <div class="build-status"><span class={data.apiStatus === "operacional" ? "status-dot online" : "status-dot"}></span><span>API {data.apiStatus}</span><small>PLATAFORMA EM CONSTRUÇÃO</small></div>
     </section>
   </main>
 
