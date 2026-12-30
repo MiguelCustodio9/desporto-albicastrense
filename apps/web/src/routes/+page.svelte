@@ -146,6 +146,6 @@
     <a class="footer-brand" href="/">DESPORTO<br />ALBICASTRENSE<span>.</span></a>
     <div class="footer-note">FEITO NO DISTRITO.<br />PARA O DISTRITO.</div>
     <div class="footer-meta"><span>CASTELO BRANCO · PORTUGAL</span><span>© 2026 DESPORTO ALBICASTRENSE</span></div>
-    <a class="back-top" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">↑</a>
+    <a class="back-top" href="#top" onclick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑</a>
   </footer>
 </div>
