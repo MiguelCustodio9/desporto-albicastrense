@@ -21,7 +21,7 @@
   <meta name="theme-color" content="#f1eee5" />
 </svelte:head>
 
-<div class="page">
+<div class="page" id="top">
   <div class="topline">
     <span>PUBLICAÇÃO DESPORTIVA INDEPENDENTE</span>
     <span>CASTELO BRANCO, PORTUGAL <i></i> 2026/27</span>
