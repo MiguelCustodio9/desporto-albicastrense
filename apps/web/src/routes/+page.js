@@ -1,18 +1,30 @@
 import { env } from '$env/dynamic/public';
 
+const emptyData = { municipalities: [], modalities: [], apiStatus: 'não configurada' };
+
 export const load = async ({ fetch }) => {
-  const apiBase = env.PUBLIC_API_BASE_URL;
-  let apiStatus = 'não configurada';
+  const apiBase = env.PUBLIC_API_BASE_URL?.replace(/\/$/, '');
+  if (!apiBase) return emptyData;
 
-  if (apiBase) {
-    apiStatus = 'indisponível';
+  const requestJSON = async (path) => {
     try {
-      const response = await fetch(`${apiBase.replace(/\/$/, '')}/api/v1/health`);
-      if (response.ok) apiStatus = 'operacional';
+      const response = await fetch(`${apiBase}${path}`);
+      if (!response.ok) return null;
+      return await response.json();
     } catch {
-      // A homepage continua disponível mesmo quando a API ainda não está ligada.
+      return null;
     }
-  }
+  };
 
-  return { apiStatus };
+  const [health, municipalitiesResult, modalitiesResult] = await Promise.all([
+    requestJSON('/api/v1/health'),
+    requestJSON('/api/v1/municipalities'),
+    requestJSON('/api/v1/modalities')
+  ]);
+
+  return {
+    apiStatus: health?.status === 'ok' ? 'operacional' : 'indisponível',
+    municipalities: Array.isArray(municipalitiesResult?.data) ? municipalitiesResult.data : [],
+    modalities: Array.isArray(modalitiesResult?.data) ? modalitiesResult.data : []
+  };
 };
