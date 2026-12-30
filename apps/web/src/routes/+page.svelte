@@ -2,11 +2,16 @@
   let { data } = $props();
   let mobileMenuOpen = $state(false);
 
-  const municipalities = [
+  const fallbackMunicipalities = [
     'Castelo Branco', 'Covilhã', 'Fundão', 'Belmonte', 'Penamacor',
     'Idanha-a-Nova', 'Oleiros', 'Proença-a-Nova', 'Sertã', 'Vila de Rei',
     'Vila Velha de Ródão'
   ];
+  const municipalityNames = $derived(
+    data.municipalities.length
+      ? data.municipalities.map((municipality) => municipality.name)
+      : fallbackMunicipalities
+  );
 
   const pillars = [
     { number: '01', title: 'Resultados', tag: 'EM CAMPO', description: 'Jogos, calendários e classificações de todas as competições.' },
@@ -115,7 +120,7 @@
 
     <section class="territory" id="territorio">
       <div class="territory-head">
-        <div><div class="section-label"><span>03 / O NOSSO MAPA</span><span>11 CONCELHOS</span></div><h2>Da serra<br />ao <em>interior.</em></h2></div>
+        <div><div class="section-label"><span>03 / O NOSSO MAPA</span><span>{municipalityNames.length} CONCELHOS</span></div><h2>Da serra<br />ao <em>interior.</em></h2></div>
         <p>Um território diverso, unido pela mesma paixão. Acompanhamos clubes e competições em todos os concelhos do distrito.</p>
       </div>
       <div class="territory-layout">
@@ -129,7 +134,7 @@
           <span class="map-note">CASTELO BRANCO<br />39°49' N — 07°29' W</span>
         </div>
         <div class="municipality-list">
-          {#each municipalities as municipality, i}
+          {#each municipalityNames as municipality, i}
             <div class="municipality"><span>{String(i + 1).padStart(2, '0')}</span><strong>{municipality}</strong><b>↗</b></div>
           {/each}
         </div>
