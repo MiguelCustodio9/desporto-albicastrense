@@ -6,6 +6,7 @@ export const load = async ({ fetch }) => {
   const apiBase = env.PUBLIC_API_BASE_URL?.replace(/\/$/, '');
   if (!apiBase) return emptyData;
 
+  /** @param {string} path */
   const requestJSON = async (path) => {
     try {
       const response = await fetch(`${apiBase}${path}`);
