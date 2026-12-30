@@ -1,5 +1,7 @@
+import { env } from '$env/dynamic/public';
+
 export const load = async ({ fetch }) => {
-  const apiBase = import.meta.env.PUBLIC_API_BASE_URL || 'http://localhost:8080';
+  const apiBase = env.PUBLIC_API_BASE_URL || 'http://localhost:8080';
   let apiStatus = 'indisponível';
 
   try {
