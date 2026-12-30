@@ -12,6 +12,11 @@
       ? data.municipalities.map((municipality) => municipality.name)
       : fallbackMunicipalities
   );
+  const modalityNames = $derived(
+    data.modalities.length
+      ? data.modalities.map((modality) => modality.name)
+      : ['Futebol', 'Futsal']
+  );
 
   const pillars = [
     { number: '01', title: 'Resultados', tag: 'EM CAMPO', description: 'Jogos, calendários e classificações de todas as competições.' },
@@ -60,7 +65,7 @@
       <div class="hero-title-wrap">
         <h1>O DISTRITO<br /><span>JOGA</span> <em>AQUI.</em></h1>
         <div class="hero-stamp" aria-label="Futebol e futsal">
-          <span>FUTEBOL</span><b>×</b><span>FUTSAL</span>
+          <span>{modalityNames[0]?.toUpperCase() ?? 'FUTEBOL'}</span><b>×</b><span>{modalityNames[1]?.toUpperCase() ?? 'FUTSAL'}</span>
           <div class="stamp-circle">DA<br />26—27</div>
         </div>
       </div>
