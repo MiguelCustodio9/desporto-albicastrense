@@ -5,20 +5,20 @@
   const pageNumber = $derived(Math.floor(data.offset / pageSize) + 1);
   const totalPages = $derived(data.pagination ? Math.max(1, Math.ceil(data.pagination.total / pageSize)) : 1);
 
-  /** @param {number} offset */
-  function pageHref(offset) {
+  /** @type {(offset: number) => string} */
+  const pageHref = (offset) => {
     const params = new URLSearchParams();
     if (data.q) params.set('q', data.q);
     if (data.municipality) params.set('municipality', data.municipality);
     if (offset > 0) params.set('offset', String(offset));
     const query = params.toString();
     return query ? `/clubes?${query}` : '/clubes';
-  }
+  };
 
-  /** @param {string} name */
-  function initials(name) {
+  /** @type {(name: string) => string} */
+  const initials = (name) => {
     return name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
-  }
+  };
 </script>
 
 <svelte:head>
