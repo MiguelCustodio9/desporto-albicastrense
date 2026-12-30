@@ -5,6 +5,7 @@
   const pageNumber = $derived(Math.floor(data.offset / pageSize) + 1);
   const totalPages = $derived(data.pagination ? Math.max(1, Math.ceil(data.pagination.total / pageSize)) : 1);
 
+  /** @param {number} offset */
   function pageHref(offset) {
     const params = new URLSearchParams();
     if (data.q) params.set('q', data.q);
@@ -14,6 +15,7 @@
     return query ? `/clubes?${query}` : '/clubes';
   }
 
+  /** @param {string} name */
   function initials(name) {
     return name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
   }
