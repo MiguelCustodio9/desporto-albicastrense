@@ -1,5 +1,6 @@
 <script>
   export let data;
+  let mobileMenuOpen = false;
 
   const municipalities = [
     'Castelo Branco', 'Covilhã', 'Fundão', 'Belmonte', 'Penamacor',
@@ -38,13 +39,13 @@
       <a href="#projeto">Manifesto</a>
       <a class="nav-index" href="#explorar">EXPLORAR <span>↗</span></a>
     </nav>
-    <button class="menu-button" aria-label="Abrir navegação" onclick="document.querySelector('.mobile-nav')?.classList.toggle('open')">☰</button>
+    <button class="menu-button" aria-label="Abrir navegação" aria-expanded={mobileMenuOpen} onclick={() => (mobileMenuOpen = !mobileMenuOpen)}>{mobileMenuOpen ? "×" : "☰"}</button>
   </header>
-  <nav class="mobile-nav" aria-label="Navegação móvel">
-    <a href="#universo">O universo ↗</a>
-    <a href="#territorio">Território ↗</a>
-    <a href="#projeto">Manifesto ↗</a>
-    <a href="#explorar">Explorar ↗</a>
+  <nav class:open={mobileMenuOpen} class="mobile-nav" aria-label="Navegação móvel">
+    <a href="#universo" onclick={() => (mobileMenuOpen = false)}>O universo ↗</a>
+    <a href="#territorio" onclick={() => (mobileMenuOpen = false)}>Território ↗</a>
+    <a href="#projeto" onclick={() => (mobileMenuOpen = false)}>Manifesto ↗</a>
+    <a href="#explorar" onclick={() => (mobileMenuOpen = false)}>Explorar ↗</a>
   </nav>
 
   <main>
