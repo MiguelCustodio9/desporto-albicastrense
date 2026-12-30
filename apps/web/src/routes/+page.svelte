@@ -9,12 +9,12 @@
   ];
   const municipalityNames = $derived(
     data.municipalities.length
-      ? data.municipalities.map((municipality) => municipality.name)
+      ? /** @type {Array<{name: string}>} */ (data.municipalities).map((municipality) => municipality.name)
       : fallbackMunicipalities
   );
   const modalityNames = $derived(
     data.modalities.length
-      ? data.modalities.map((modality) => modality.name)
+      ? /** @type {Array<{name: string}>} */ (data.modalities).map((modality) => modality.name)
       : ['Futebol', 'Futsal']
   );
 
