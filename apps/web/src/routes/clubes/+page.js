@@ -13,6 +13,7 @@ export const load = async ({ fetch, url }) => {
     return { clubs: [], municipalities: [], pagination: null, q, municipality, offset, apiAvailable: false };
   }
 
+  /** @param {string} path */
   const getJSON = async (path) => {
     try {
       const response = await fetch(`${apiBase}${path}`);
