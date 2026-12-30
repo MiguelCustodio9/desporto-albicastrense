@@ -22,6 +22,46 @@ func TestWriteJSON(t *testing.T) {
 	}
 }
 
+func TestParsePaginationDefaults(t *testing.T) {
+	request := httptest.NewRequest(http.MethodGet, "/api/v1/clubs", nil)
+	limit, offset, err := parsePagination(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if limit != 20 || offset != 0 {
+		t.Fatalf("pagination = (%d, %d), want (20, 0)", limit, offset)
+	}
+}
+
+func TestParsePaginationValidValues(t *testing.T) {
+	request := httptest.NewRequest(http.MethodGet, "/api/v1/clubs?limit=50&offset=100", nil)
+	limit, offset, err := parsePagination(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if limit != 50 || offset != 100 {
+		t.Fatalf("pagination = (%d, %d), want (50, 100)", limit, offset)
+	}
+}
+
+func TestParsePaginationRejectsInvalidValues(t *testing.T) {
+	tests := []string{
+		"/api/v1/clubs?limit=0",
+		"/api/v1/clubs?limit=101",
+		"/api/v1/clubs?limit=abc",
+		"/api/v1/clubs?offset=-1",
+		"/api/v1/clubs?offset=abc",
+	}
+	for _, target := range tests {
+		t.Run(target, func(t *testing.T) {
+			request := httptest.NewRequest(http.MethodGet, target, nil)
+			if _, _, err := parsePagination(request); err == nil {
+				t.Fatalf("parsePagination(%q) expected an error", target)
+			}
+		})
+	}
+}
+
 func TestCORSAllowsConfiguredOrigin(t *testing.T) {
 	handler := cors(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
