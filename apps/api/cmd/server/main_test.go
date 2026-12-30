@@ -21,3 +21,54 @@ func TestWriteJSON(t *testing.T) {
 		t.Fatalf("payload status = %q", payload["status"])
 	}
 }
+
+func TestCORSAllowsConfiguredOrigin(t *testing.T) {
+	handler := cors(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}), "https://desportoalbicastrense.pt, http://localhost:5173")
+
+	request := httptest.NewRequest(http.MethodGet, "/api/v1", nil)
+	request.Header.Set("Origin", "https://desportoalbicastrense.pt")
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, request)
+
+	if got := recorder.Header().Get("Access-Control-Allow-Origin"); got != "https://desportoalbicastrense.pt" {
+		t.Fatalf("Access-Control-Allow-Origin = %q, want configured origin", got)
+	}
+	if got := recorder.Header().Get("Vary"); got != "Origin" {
+		t.Fatalf("Vary = %q, want Origin", got)
+	}
+}
+
+func TestCORSRejectsUnconfiguredOrigin(t *testing.T) {
+	handler := cors(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}), "https://desportoalbicastrense.pt")
+
+	request := httptest.NewRequest(http.MethodGet, "/api/v1", nil)
+	request.Header.Set("Origin", "https://example.com")
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, request)
+
+	if got := recorder.Header().Get("Access-Control-Allow-Origin"); got != "" {
+		t.Fatalf("unexpected Access-Control-Allow-Origin: %q", got)
+	}
+}
+
+func TestCORSPreflight(t *testing.T) {
+	handler := cors(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		t.Fatal("preflight request must not reach the application handler")
+	}), "http://localhost:5173")
+
+	request := httptest.NewRequest(http.MethodOptions, "/api/v1", nil)
+	request.Header.Set("Origin", "http://localhost:5173")
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, request)
+
+	if recorder.Code != http.StatusNoContent {
+		t.Fatalf("status = %d, want %d", recorder.Code, http.StatusNoContent)
+	}
+	if got := recorder.Header().Get("Access-Control-Allow-Methods"); got == "" {
+		t.Fatal("expected CORS methods header")
+	}
+}
