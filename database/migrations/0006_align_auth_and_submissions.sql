@@ -66,10 +66,6 @@ ALTER TABLE content_submissions
     ADD CONSTRAINT content_submissions_source_url_length
         CHECK (source_url IS NULL OR length(source_url) <= 2048);
 
--- Mantem os indices antigos e acrescenta os necessarios ao modelo atual.
-CREATE INDEX idx_content_submissions_submitter
-    ON content_submissions (submitted_by, submitted_at DESC);
-
 -- Esta tabela pertencia ao modelo abandonado de representantes de clubes.
 -- A verificacao previa confirmou que nao contem registos.
 DROP TABLE club_memberships;
