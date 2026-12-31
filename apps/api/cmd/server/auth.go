@@ -5,11 +5,13 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
-	"encoding/base64"\n\t"encoding/hex"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"\n\t"io"
+	"log"
+	"io"
 	"net"
 	"net/http"
 	"net/mail"
@@ -409,7 +411,7 @@ func decodeJSON(w http.ResponseWriter, r *http.Request, target any) bool {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "corpo do pedido inválido"})
 		return false
 	}
-	if decoder.Decode(&struct{}{}) == nil {
+	if err := decoder.Decode(&struct{}{}); err != io.EOF {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "o pedido deve conter apenas um objeto JSON"})
 		return false
 	}
@@ -446,7 +448,6 @@ func encodeBase64(value []byte) string { return base64.RawURLEncoding.EncodeToSt
 func decodeBase64(value string) ([]byte, error) { return decodeBase64Raw(value) }
 
 // Small wrappers keep token encoding URL-safe without padding.
-func base64Encoding(value []byte) string { return base64.RawURLEncoding.EncodeToString(value) }
 func decodeBase64Raw(value string) ([]byte, error) { return base64.RawURLEncoding.DecodeString(value) }
 
 func setSessionCookie(w http.ResponseWriter, token string) {
@@ -501,4 +502,3 @@ func bootstrapAdmin(db *pgxpool.Pool) error {
 	return err
 }
 
-var _ = errors.New
