@@ -1,21 +1,36 @@
 <script>
   let { data } = $props();
-  let email = $state(''), password = $state(''), loading = $state(false), error = $state('');
+  let email = $state('');
+  let password = $state('');
+  let loading = $state(false);
+  let error = $state('');
+
+  /** @param {SubmitEvent} event */
   async function submit(event) {
-    event.preventDefault(); error = ''; loading = true;
+    event.preventDefault();
+    error = '';
+    loading = true;
     try {
-      const response = await fetch(`${data.apiBase}/api/v1/auth/login`, {method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
-      const result = await response.json(); if (!response.ok) throw new Error(result.error ?? 'Não foi possível iniciar sessão.');
+      const response = await fetch(`${data.apiBase}/api/v1/auth/login`, {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? 'Não foi possível iniciar sessão.');
       const next = new URLSearchParams(window.location.search).get('next');
       window.location.assign(next?.startsWith('/') && !next.startsWith('//') ? next : '/sugestoes');
-    } catch (err) { error = err.message ?? 'Não foi possível contactar o servidor.'; }
-    finally { loading = false; }
+    } catch (err) {
+      error = err instanceof Error ? err.message : 'Não foi possível contactar o servidor.';
+    } finally { loading = false; }
   }
 </script>
 <svelte:head><title>Iniciar sessão — Desporto Albicastrense</title></svelte:head>
 <main class="account-page">
   <a class="account-brand" href="/">DA<span>.</span> <small>DESPORTO ALBICASTRENSE</small></a>
-  <section class="account-card"><div class="account-kicker">COMUNIDADE · 02 / ACESSO</div><h1>Entra<br />no <em>jogo.</em></h1>
+  <section class="account-card">
+    <div class="account-kicker">COMUNIDADE · 02 / ACESSO</div>
+    <h1>Entra<br />no <em>jogo.</em></h1>
     <p class="account-intro">Inicia sessão para acompanhares as tuas sugestões e contribuíres para o arquivo desportivo do distrito.</p>
     <form onsubmit={submit}>
       <label>Email<input bind:value={email} type="email" autocomplete="email" required placeholder="nome@email.com" /></label>
