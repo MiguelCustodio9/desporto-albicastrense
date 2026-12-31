@@ -5,11 +5,11 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
-	"encoding/hex"
+	"encoding/base64"\n\t"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"
+	"log"\n\t"io"
 	"net"
 	"net/http"
 	"net/mail"
@@ -424,13 +424,12 @@ func hashPassword(password string) string {
 }
 
 func verifyPassword(password, encoded string) bool {
-	var saltText, hashText string
-	var memory, iterations, parallelism uint32
-	if _, err := fmt.Sscanf(encoded, "$argon2id$v=19$m=%d,t=%d,p=%d$", &memory, &iterations, &parallelism); err != nil { return false }
 	parts := strings.Split(encoded, "$")
-	if len(parts) != 6 || memory < 8*1024 || memory > 256*1024 || iterations < 1 || iterations > 10 || parallelism < 1 || parallelism > 8 { return false }
-	saltText, hashText = parts[4], parts[5]
-	salt, err1 := decodeBase64(saltText); expected, err2 := decodeBase64(hashText)
+	if len(parts) != 6 || parts[1] != "argon2id" || parts[2] != "v=19" { return false }
+	var memory, iterations, parallelism uint32
+	if _, err := fmt.Sscanf(parts[3], "m=%d,t=%d,p=%d", &memory, &iterations, &parallelism); err != nil { return false }
+	if memory < 8*1024 || memory > 256*1024 || iterations < 1 || iterations > 10 || parallelism < 1 || parallelism > 8 { return false }
+	salt, err1 := decodeBase64(parts[4]); expected, err2 := decodeBase64(parts[5])
 	if err1 != nil || err2 != nil || len(salt) < 8 || len(salt) > 64 || len(expected) < 16 || len(expected) > 64 { return false }
 	actual := argon2.IDKey([]byte(password), salt, iterations, memory, uint8(parallelism), uint32(len(expected)))
 	return subtle.ConstantTimeCompare(actual, expected) == 1
@@ -443,7 +442,7 @@ func newToken() (string, string, error) {
 	return token, hashToken(token), nil
 }
 func hashToken(token string) string { sum := sha256.Sum256([]byte(token)); return hex.EncodeToString(sum[:]) }
-func encodeBase64(value []byte) string { return strings.TrimRight(base64Encoding(value), "=") }
+func encodeBase64(value []byte) string { return base64.RawURLEncoding.EncodeToString(value) }
 func decodeBase64(value string) ([]byte, error) { return decodeBase64Raw(value) }
 
 // Small wrappers keep token encoding URL-safe without padding.
