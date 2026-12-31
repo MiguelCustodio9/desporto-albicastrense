@@ -49,7 +49,8 @@
       <a href="/clubes">Clubes</a>
       <a href="#territorio">Território</a>
       <a href="#projeto">Manifesto</a>
-      <a class="nav-index" href="#explorar">EXPLORAR <span>↗</span></a>
+      <a href="/sugestoes">Contribuir</a>
+      <a class="nav-index" href="/entrar">ENTRAR <span>↗</span></a>
     </nav>
     <button class="menu-button" aria-label="Abrir navegação" aria-expanded={mobileMenuOpen} onclick={() => (mobileMenuOpen = !mobileMenuOpen)}>{mobileMenuOpen ? "×" : "☰"}</button>
   </header>
@@ -58,7 +59,8 @@
     <a href="/clubes" onclick={() => (mobileMenuOpen = false)}>Clubes ↗</a>
     <a href="#territorio" onclick={() => (mobileMenuOpen = false)}>Território ↗</a>
     <a href="#projeto" onclick={() => (mobileMenuOpen = false)}>Manifesto ↗</a>
-    <a href="#explorar" onclick={() => (mobileMenuOpen = false)}>Explorar ↗</a>
+    <a href="/sugestoes" onclick={() => (mobileMenuOpen = false)}>Enviar sugestão ↗</a>
+    <a href="/entrar" onclick={() => (mobileMenuOpen = false)}>Iniciar sessão ↗</a>
   </nav>
 
   <main>
