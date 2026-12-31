@@ -21,7 +21,7 @@
     catch(err) { error=err.message; } finally { sending=false; }
   }
   async function logout() { await request('/auth/logout',{method:'POST'}); window.location.assign('/'); }
-  onMount(refresh);
+  onMount(() => { void refresh(); });
 </script>
 <svelte:head><title>As minhas sugestões — Desporto Albicastrense</title></svelte:head>
 <main class="account-page dashboard-page">
