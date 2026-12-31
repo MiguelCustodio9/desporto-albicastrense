@@ -19,7 +19,7 @@
     catch(err){error=err.message;}
   }
   async function logout(){await request('/auth/logout',{method:'POST'});window.location.assign('/');}
-  onMount(async()=>{try{const account=await request('/auth/me');user=account.user;if(account.user.role!=='admin')window.location.replace('/');else await refresh();}catch{window.location.replace('/entrar?next=%2Fadmin%2Fsugestoes');}});
+  onMount(() => { void (async () => { try { const account=await request('/auth/me'); user=account.user; if(account.user.role!=='admin') window.location.replace('/'); else await refresh(); } catch { window.location.replace('/entrar?next=%2Fadmin%2Fsugestoes'); } })(); });
 </script>
 <svelte:head><title>Administração de sugestões — Desporto Albicastrense</title></svelte:head>
 <main class="account-page dashboard-page">
