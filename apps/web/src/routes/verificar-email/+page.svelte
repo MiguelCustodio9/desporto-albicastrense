@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   let { data } = $props();
   let status = $state('A confirmar o teu endereço de email…'), error = $state(false);
-  onMount(async () => {
+  onMount(() => {\n    void (async () => {
     const token = new URLSearchParams(window.location.search).get('token');
     if (!token) { status = 'O link de confirmação não é válido.'; error = true; return; }
     try {
