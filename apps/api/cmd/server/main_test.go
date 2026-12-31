@@ -112,3 +112,30 @@ func TestCORSPreflight(t *testing.T) {
 		t.Fatal("expected CORS methods header")
 	}
 }
+
+func TestPasswordHashRoundTrip(t *testing.T) {
+	password := "uma-palavra-passe-forte-2026"
+	encoded := hashPassword(password)
+	if !verifyPassword(password, encoded) {
+		t.Fatal("password hash should validate the original password")
+	}
+	if verifyPassword("outra-palavra-passe", encoded) {
+		t.Fatal("password hash must reject a different password")
+	}
+}
+
+func TestTokenHashIsDeterministicAndOpaque(t *testing.T) {
+	token, storedHash, err := newToken()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(token) < 40 || len(storedHash) != 64 {
+		t.Fatalf("unexpected token/hash lengths: %d/%d", len(token), len(storedHash))
+	}
+	if hashToken(token) != storedHash {
+		t.Fatal("stored token hash should match the generated token")
+	}
+	if storedHash == token {
+		t.Fatal("database hash must not contain the raw session token")
+	}
+}
