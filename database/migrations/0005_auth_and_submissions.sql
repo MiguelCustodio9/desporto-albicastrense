@@ -1,14 +1,14 @@
--- Autenticação, representação de clubes e fluxo de aprovação.
--- As palavras-passe são armazenadas apenas como hashes gerados pela API.
--- Tokens de sessão são armazenados como hashes SHA-256, nunca em texto simples.
+-- Contas públicas, autenticação e sugestões sujeitas a aprovação administrativa.
+-- Não existem contas de representantes nem permissões de gestão por clube.
+-- A API deve gerar password_hash com Argon2id e token_hash com SHA-256.
 
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     email TEXT NOT NULL,
     display_name TEXT NOT NULL,
     password_hash TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'club_representative'
-        CHECK (role IN ('admin', 'club_representative')),
+    role TEXT NOT NULL DEFAULT 'user'
+        CHECK (role IN ('admin', 'user')),
     status TEXT NOT NULL DEFAULT 'pending'
         CHECK (status IN ('pending', 'active', 'disabled')),
     email_verified_at TIMESTAMPTZ,
@@ -18,31 +18,26 @@ CREATE TABLE users (
     CONSTRAINT users_email_lowercase CHECK (email = lower(email)),
     CONSTRAINT users_email_nonempty CHECK (length(trim(email)) > 3),
     CONSTRAINT users_display_name_nonempty CHECK (length(trim(display_name)) > 1),
-    CONSTRAINT users_password_hash_nonempty CHECK (length(password_hash) > 20)
+    CONSTRAINT users_password_hash_nonempty CHECK (length(password_hash) > 20),
+    CONSTRAINT users_active_requires_verified_email CHECK (
+        status <> 'active' OR email_verified_at IS NOT NULL
+    )
 );
 
 CREATE UNIQUE INDEX idx_users_email_unique ON users (email);
 CREATE INDEX idx_users_role_status ON users (role, status);
 
-CREATE TABLE club_memberships (
+CREATE TABLE email_verification_tokens (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    club_id UUID NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
-    status TEXT NOT NULL DEFAULT 'pending'
-        CHECK (status IN ('pending', 'active', 'rejected', 'revoked')),
-    requested_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    reviewed_at TIMESTAMPTZ,
-    reviewed_by UUID REFERENCES users(id) ON DELETE SET NULL,
-    review_note TEXT,
-    CONSTRAINT club_memberships_review_consistency CHECK (
-        (status = 'pending' AND reviewed_at IS NULL)
-        OR (status <> 'pending' AND reviewed_at IS NOT NULL)
-    ),
-    UNIQUE (user_id, club_id)
+    token_hash TEXT NOT NULL UNIQUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ,
+    CONSTRAINT email_verification_expiry CHECK (expires_at > created_at)
 );
 
-CREATE INDEX idx_club_memberships_club_status ON club_memberships (club_id, status);
-CREATE INDEX idx_club_memberships_user_status ON club_memberships (user_id, status);
+CREATE INDEX idx_email_verification_user ON email_verification_tokens (user_id, expires_at);
 
 CREATE TABLE user_sessions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -61,18 +56,24 @@ CREATE INDEX idx_user_sessions_active ON user_sessions (expires_at) WHERE revoke
 
 CREATE TABLE content_submissions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    club_id UUID NOT NULL REFERENCES clubs(id) ON DELETE RESTRICT,
     submitted_by UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    club_id UUID REFERENCES clubs(id) ON DELETE SET NULL,
     content_type TEXT NOT NULL
         CHECK (content_type IN ('club', 'team', 'player', 'staff', 'competition', 'match', 'news', 'photo')),
-    payload JSONB NOT NULL,
+    summary TEXT NOT NULL,
+    description TEXT NOT NULL,
+    payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+    source_url TEXT,
     status TEXT NOT NULL DEFAULT 'pending'
         CHECK (status IN ('pending', 'approved', 'rejected', 'withdrawn')),
     submitted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     reviewed_at TIMESTAMPTZ,
     reviewed_by UUID REFERENCES users(id) ON DELETE SET NULL,
     review_note TEXT,
+    CONSTRAINT content_submissions_summary_nonempty CHECK (length(trim(summary)) BETWEEN 5 AND 180),
+    CONSTRAINT content_submissions_description_nonempty CHECK (length(trim(description)) BETWEEN 10 AND 5000),
     CONSTRAINT content_submissions_payload_object CHECK (jsonb_typeof(payload) = 'object'),
+    CONSTRAINT content_submissions_source_url_length CHECK (source_url IS NULL OR length(source_url) <= 2048),
     CONSTRAINT content_submissions_review_consistency CHECK (
         (status IN ('pending', 'withdrawn') AND reviewed_at IS NULL)
         OR (status IN ('approved', 'rejected') AND reviewed_at IS NOT NULL)
