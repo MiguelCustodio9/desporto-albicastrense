@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/joho/godotenv"
 )
 
 type municipality struct {
@@ -42,6 +43,10 @@ type pagination struct {
 }
 
 func main() {
+	if err := godotenv.Load(); err != nil && !errors.Is(err, os.ErrNotExist) {
+		log.Fatalf("carregar configuração .env: %v", err)
+	}
+
 	port := env("PORT", "8080")
 	databaseURL := env("DATABASE_URL", "postgres://desporto:desporto_dev@localhost:5432/desporto_albicastrense?sslmode=disable")
 
