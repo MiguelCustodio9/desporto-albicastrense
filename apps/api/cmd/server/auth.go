@@ -487,7 +487,10 @@ func sendVerificationEmail(to, name, verifyURL string) error {
 	return smtp.SendMail(address, auth, from, []string{to}, message)
 }
 
-func isUniqueViolation(err error) bool {\n\tvar pgErr *pgconn.PgError\n\treturn errors.As(err, &pgErr) && pgErr.Code == "23505"\n}
+func isUniqueViolation(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == "23505"
+}
 
 func bootstrapAdmin(db *pgxpool.Pool) error {
 	email := strings.ToLower(strings.TrimSpace(env("BOOTSTRAP_ADMIN_EMAIL", "")))
