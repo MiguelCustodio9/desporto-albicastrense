@@ -65,11 +65,26 @@ func main() {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "database": "connected"})
 	})
 	mux.HandleFunc("GET /api/v1", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, http.StatusOK, map[string]string{"name": "Desporto Albicastrense API", "version": "0.2.0"})
+		writeJSON(w, http.StatusOK, map[string]string{"name": "Desporto Albicastrense API", "version": "0.3.0"})
 	})
 	mux.HandleFunc("GET /api/v1/municipalities", listMunicipalities(db))
 	mux.HandleFunc("GET /api/v1/modalities", listModalities(db))
 	mux.HandleFunc("GET /api/v1/clubs", listClubs(db))
+
+	auth := authHandler{db: db}
+	mux.HandleFunc("POST /api/v1/auth/register", auth.register)
+	mux.HandleFunc("POST /api/v1/auth/verify-email", auth.verifyEmail)
+	mux.HandleFunc("POST /api/v1/auth/login", auth.login)
+	mux.HandleFunc("POST /api/v1/auth/logout", auth.logout)
+	mux.HandleFunc("GET /api/v1/auth/me", auth.me)
+	mux.HandleFunc("POST /api/v1/submissions", auth.createSubmission)
+	mux.HandleFunc("GET /api/v1/submissions/mine", auth.mySubmissions)
+	mux.HandleFunc("GET /api/v1/admin/submissions", auth.adminSubmissions)
+	mux.HandleFunc("PATCH /api/v1/admin/submissions/{id}", auth.reviewSubmission)
+
+	if err := bootstrapAdmin(db); err != nil {
+		log.Fatalf("configurar administrador inicial: %v", err)
+	}
 
 	server := &http.Server{
 		Addr:              ":" + port,
@@ -257,6 +272,7 @@ func cors(next http.Handler, allowedOrigins string) http.Handler {
 			w.Header().Set("Vary", "Origin")
 			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Credentials", "true")
 		}
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
